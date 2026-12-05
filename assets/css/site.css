@@ -775,6 +775,77 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   border-top:1px solid var(--rule);padding-top:10px;min-height:24px}
 .voice__meta b{color:var(--accent);font-weight:500}
 
+/* ---- Zangetsu beats ---- */
+.beats{height:100%;display:flex;flex-direction:column;gap:10px;padding:16px 18px}
+.beats__head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.beats__ch{font-family:var(--display);font-weight:800;font-size:1.02rem;text-transform:uppercase;
+  letter-spacing:-.005em;color:var(--ink)}
+.beats__ch span{font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.14em;
+  color:var(--accent);margin-right:10px}
+.beats__scrub{font-family:var(--mono);font-size:10.5px;color:var(--ink-2)}
+.beats__svg{flex:1;min-height:0;width:100%;overflow:hidden}
+.bt-frame{fill:var(--surface);stroke:none}
+.bt-border{fill:none;stroke:var(--rule-2);stroke-width:1}
+.bt-ink{fill:none;stroke:var(--ink);stroke-width:1.4}
+.bt-blade{stroke:var(--ink);stroke-width:4;stroke-linecap:square}
+.bt-flash{fill:var(--accent)}
+.bt-acc{fill:var(--accent)}
+.bt-acc-t{fill:var(--accent)}
+.bt-word{font-family:var(--display);font-weight:800;fill:var(--ink);letter-spacing:-.01em}
+.bt-sub{font-size:22px;letter-spacing:.06em;fill:var(--ink-2)}
+.bt-kanji{font-family:'Yu Mincho','Hiragino Mincho ProN','Noto Serif JP',serif;font-weight:700}
+.bt-paper{fill:var(--ground)}
+.bt-slash{stroke:var(--accent);stroke-width:2.5}
+.bt-card{fill:var(--ground);stroke:var(--ink);stroke-width:1}
+.bt-card.on{stroke:var(--accent);stroke-width:2}
+.bt-num{font-family:var(--mono);font-size:10px;fill:var(--ink-2)}
+.bt-stamp{fill:var(--ground);stroke:var(--accent);stroke-width:2.5}
+.bt-edge{fill:none;stroke:var(--ink);stroke-width:1.6}
+.bt-half{fill:var(--ground);stroke:var(--ink);stroke-width:1.2}
+.bt-half--r{fill:var(--sunk)}
+.bt-inkfill{fill:var(--ink);shape-rendering:crispEdges}
+.beats__line{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.beats__line i{position:relative;font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--ink-2);
+  padding-top:6px;border-top:2px solid var(--rule)}
+.beats__line i::before{content:'';position:absolute;left:0;top:-2px;height:2px;background:var(--accent);
+  width:calc(var(--u,0) * 100%)}
+.beats__line i.on{color:var(--accent)}
+.beats__line i.done{color:var(--ink)}
+.beats__status{font-family:var(--mono);font-size:10.5px;color:var(--ink-2);letter-spacing:.04em;
+  border-top:1px solid var(--rule);padding-top:8px;min-height:22px}
+
+/* ---- VLC Redesign seek ---- */
+.vseek{height:100%;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:16px 18px}
+.vseek__head{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;
+  font-size:1.02rem;text-transform:uppercase;color:var(--ink)}
+.vseek__cone{width:11px;height:13px;background:var(--accent);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.vseek__head b{font-weight:800}
+.vseek__count{margin-left:auto;font-family:var(--mono);font-weight:500;font-size:10.5px;color:var(--ink-2);text-transform:none}
+.vseek__lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-2);margin-top:6px}
+.vseek__strip{display:flex;gap:2px;height:30px}
+.vseek__strip i{flex:1;border:1px solid var(--rule-2);transition:background .3s,border-color .3s}
+.vseek__strip i.on{background:var(--accent);border-color:var(--accent);opacity:.55}
+.vseek__strip i.new{opacity:1}
+.vseek__strip i.ex{opacity:1;box-shadow:inset 0 -5px 0 var(--ink)}
+.vseek__gap{position:relative;height:84px}
+.vseek__lead{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vseek__lead path{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 3;transition:opacity .2s}
+.vseek__card{position:absolute;bottom:4px;left:0;width:150px;padding:7px 10px;background:var(--ground);
+  border:1px solid var(--rule-2);display:flex;flex-direction:column;gap:2px}
+.vseek__card b{font-family:var(--display);font-weight:800;font-size:1.05rem;color:var(--ink);letter-spacing:.01em}
+.vseek__card span{font-family:var(--mono);font-size:9.5px;color:var(--ink-2)}
+.vseek__card.ex{border-color:var(--accent)}
+.vseek__card.ex span{color:var(--accent)}
+.vseek__track{padding:0 0 6px;cursor:crosshair}
+.vseek__bar{position:relative;height:12px;background:var(--rule)}
+.vseek__played{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+.vseek__hair{position:absolute;top:-10px;bottom:-6px;width:2px;margin-left:-1px;background:var(--ink)}
+.vseek__times{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-2)}
+.vseek__hint{letter-spacing:.14em;text-transform:uppercase;font-size:9.5px}
+.vseek__status{font-family:var(--mono);font-size:10.5px;color:var(--ink-2);letter-spacing:.04em;
+  border-top:1px solid var(--rule);padding-top:8px;margin-top:4px;min-height:22px}
+.vseek__status b{color:var(--accent);font-weight:500}
+
 /* ---- Sabuj plant ---- */
 .plant{height:100%;display:flex}
 .plant__art{flex:1.15;display:grid;place-items:center;padding:10px;min-width:0}

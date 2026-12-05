@@ -321,15 +321,15 @@ pub trait CaptureBackend: Send {
     slug: 'tomevoice',
     repo: 'TomeVoice',
     title: 'TomeVoice',
-    kicker: 'A reader that owns the audio',
+    kicker: 'Any book, read aloud',
     accent: { light: '#6B3A18', dark: '#E0A86A' },
-    langs: ['Dart'],
-    topics: ['tts', 'ebook-reader', 'epub', 'offline-first'],
+    langs: ['Dart', 'Kotlin'],
+    topics: ['tts', 'ebook-reader', 'ocr', 'offline'],
     pitch:
-      'A document reader with a serious text-to-speech engine — Android and Windows — that controls the gap between words.',
+      'Any book, read aloud — free, offline, on an Android phone. EPUB, PDF and scans, comics, web novels, in the phone’s voices or about 180 natural ones, the spoken word highlighted.',
     constraint: {
-      q: 'No TTS engine on either platform can control the gap between words. Now what?',
-      a: 'You never call speak(). You synthesise to PCM, take the timings, and run your own player, scheduler and DSP chain. That one requirement is most of the architecture.',
+      q: 'No TTS engine on any platform can control the gap between words. Now what?',
+      a: 'You never call speak(). You synthesise to PCM, work out the timings, and run your own pipeline and player. That one requirement is most of the architecture — and it is also what makes playback gapless and the highlight accurate.',
     },
     panels: [
       { type: 'title' },
@@ -339,15 +339,16 @@ pub trait CaptureBackend: Send {
         id: 'voice',
         cols: 13,
         label: 'A sentence, spoken',
-        note: 'Word-gap injection on derived timings. Replayed from the documented audio pipeline.',
+        note: 'Word-gap injection on timings anchored at the pauses. Replayed from the documented audio pipeline.',
       },
+      { type: 'shot', img: 'tomevoice-0', cols: 6, shape: 'lens', align: 'top', caption: 'Reading aloud — the sentence lit, its word marked', kind: 'live' },
       {
         type: 'diagram',
         id: 'tomevoice',
         cols: 14,
         label: 'Two contracts',
         caption:
-          'Every format becomes one document model. Every engine returns PCM plus word timings. Neither side knows what a PDF is.',
+          'Every format becomes one document model. Every voice returns PCM plus word timings. Neither side knows what a PDF is.',
       },
       {
         type: 'code',
@@ -360,6 +361,7 @@ pub trait CaptureBackend: Send {
   source         engineReported
                  | modelDurations
                  | aligned
+                 | anchored
                  | estimated
 
 pipeline, in order
@@ -370,49 +372,62 @@ pipeline, in order
   5  sentence pause
   6  gain
 
-highlighting reads the
-post-processed timings.`,
+every stage returns a remap,
+so highlighting reads the
+timings you actually hear.`,
         caption:
-          'Stage order is load-bearing. Stretch after the gaps and the gaps stretch too. Estimated timings are labelled, and the UI falls back to the sentence rather than highlighting the wrong word.',
+          'Stage order is load-bearing: run the gap before the stretch and a 120 ms gap becomes 60 ms at 2×. ordering_test.dart pins it. Estimated timings are labelled, and the reader falls back to the sentence rather than lighting the wrong word.',
       },
       {
         type: 'note',
         cols: 7,
         heading: 'The hard part',
         body: [
-          'Neural voices return no word timings — only samples. Highlighting and gap injection both depend on them, so they are derived in stages and honestly labelled. System voices hand timings over for free.',
-          'The best-sounding open model is too heavy for cheap phones. Kokoro is device-gated and never the default. PDF is not a text format: reconstructing reading order from glyph positions is the largest cost in the document pipeline, and it is never perfect, so the product lets users correct it.',
+          'Natural voices return samples and nothing else — no word timings. Sharing a sentence out over its words by character count drifted: 271 ms out on average against an engine’s own timings, 610 ms at worst, and the highlight, the word gap and the page turns all followed it.',
+          'The audio is certain of one thing: where the voice pauses. The text says where it ought to. The aligner matches the two in order and shares out each stretch between pauses over its own words, so a guess that runs fast is put right at the next comma instead of at the end of the sentence.',
+        ],
+      },
+      { type: 'shot', img: 'tomevoice-1', cols: 6, shape: 'blob', align: 'bottom', caption: 'A voice for each character, found from the speech tags', kind: 'live' },
+      {
+        type: 'note',
+        cols: 7,
+        heading: 'Opens almost anything',
+        body: [
+          'EPUB, PDF, DjVu, MOBI, FB2, DOCX, ODT, RTF, Markdown, comics, audiobooks, a shared web article, a web novel fetched chapter by chapter. Scanned pages are read by Tesseract on the phone.',
+          'PDF is not a text format. Running headers, footers and page numbers are left out, so the voice never says “Page 42” mid-sentence, and a two-column page is read down the left, then the right.',
         ],
       },
       {
         type: 'note',
         cols: 6,
-        heading: 'Licence as architecture',
+        heading: 'AI, only on your key',
+        tone: 'quote',
         body: [
-          'GPL-3.0 was not a formality. eSpeak-NG, Piper’s engine and the best pitch/time library are all GPL. Matching their licence turned three blockers into ordinary dependencies.',
+          'A companion that remembers the book — who everyone is, what happened, what is still unanswered — is off until you add a key of your own. Requests go straight from the phone to the provider you chose. There is no TomeVoice server, and a book on a secret shelf is never sent.',
         ],
       },
+      { type: 'shot', img: 'tomevoice-2', cols: 6, shape: 'slab', align: 'top', caption: 'Now Playing, on its side — the cover beside the page', kind: 'live' },
       {
         type: 'note',
         cols: 7,
         heading: 'Status, honestly',
         tone: 'flag',
         body: [
-          'You can use it. The audio-engine spike is proven on a real device. The app opens EPUB, TXT and Markdown from the library and reads them aloud sentence by sentence, with the same word-gap, pause and speed controls.',
-          'APKs still come from CI — there is no local Flutter install. DRM-protected books are permanently out of scope.',
+          'Android only. A Windows build was researched before the first line was written and never started — it is a “maybe later”, not a plan. There is deliberately no local Flutter or Gradle: the Dart packages test on the plain Dart SDK, and every APK is built by GitHub Actions.',
+          'GPL-3.0 is what lets Piper, Kokoro, eSpeak-NG and Tesseract be ordinary dependencies. DRM-protected books are permanently out of scope; speech bubbles read in order, and a voice per character beyond English, are not built yet.',
         ],
       },
       {
         type: 'stat',
         cols: 6,
-        label: 'The surface',
+        label: 'Shipped',
         items: [
-          ['2', 'platforms'],
-          ['GPL-3.0', 'licence'],
-          ['PCM', 'never speak()'],
+          ['2.13', 'released 3 Dec 2026'],
+          ['~180', 'natural voices'],
+          ['42', 'languages'],
           ['0', 'accounts'],
         ],
-        caption: 'Android APK with the screen off; a Windows exe with media keys. Nothing leaves the device.',
+        caption: 'Natural voices are a 25–125 MB download each, tested for speed on your phone before you commit. Your books never leave it.',
       },
       { type: 'outcome', cols: 5 },
       { type: 'handoff', cols: 6 },

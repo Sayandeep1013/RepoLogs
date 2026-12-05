@@ -399,26 +399,26 @@ export const diagrams = {
   tomevoice: {
     vb: '0 0 1020 300',
     body: `
-    ${mod(10, 24, 176, 90, 'ingestion', ['EPUB · PDF · DOCX', 'TXT · MD · HTML', 'role at ingest'])}
+    ${mod(10, 24, 176, 90, 'ingestion', ['EPUB · PDF · DjVu · DOCX', 'comics · web novels', 'scans → OCR on the phone'])}
     ${arrow(186, 69, 234, 69)}
     ${mod(234, 16, 200, 106, 'document model', ['Contract A', 'block → sentence → word', 'format-native anchors'])}
 
-    ${mod(10, 186, 176, 90, 'engine adapters', ['Android · WinRT', 'Piper · Kokoro', 'never speak()'])}
+    ${mod(10, 186, 176, 90, 'voice adapters', ['phone voices', 'Piper · Kokoro · Kitten', 'never speak()'])}
     ${arrow(186, 231, 234, 231)}
-    ${mod(234, 178, 200, 106, 'synthesis result', ['Contract B', 'PCM + word timings', 'source, labelled'])}
+    ${mod(234, 178, 200, 106, 'synthesis result', ['Contract B', 'PCM + word timings', 'anchored at pauses'])}
 
     ${arrow(434, 69, 490, 134)}
     ${arrow(434, 231, 490, 166)}
 
-    ${mod(490, 96, 210, 108, 'audio pipeline', ['trim → stretch → gap', 'pauses → gain', 'timings remapped'])}
+    ${mod(490, 96, 210, 108, 'audio pipeline', ['trim → stretch → gap', 'pauses → gain', 'every stage remaps'])}
     ${arrow(700, 150, 748, 150)}
 
     ${mod(748, 78, 150, 70, 'reader', ['highlight overlay', 'sentence cursor'])}
-    ${mod(748, 168, 150, 70, 'player', ['lookahead', 'own buffer'])}
+    ${mod(748, 168, 150, 70, 'player', ['its own AudioTrack', 'screen off'])}
 
     ${box(490, 232, 408, 52, { dash: true })}
     ${txt(500, 252, 'NOTHING LEAVES THE DEVICE', { cls: 'tl' })}
-    ${txt(500, 270, 'neural voices downloaded on demand · no account', { cls: 'ts' })}
+    ${txt(500, 270, 'voices downloaded on demand · AI only on your key', { cls: 'ts' })}
     `,
   },
 
@@ -573,6 +573,73 @@ export const diagrams = {
     ${mod(790, 22, 220, 96, 'email draft', ['LangGraph · on request', 'saved as a Gmail draft', 'never sends'])}
     ${arrow(738, 214, 790, 214)}
     ${mod(790, 140, 220, 140, 'chat', ['WHERE user_id = me', 'AND note_id, if scoped', 'THEN the vector search', 'last 10 messages,', 'read from the database'])}
+    `,
+  },
+
+  /* Zangetsu Studio — art in, one clock out */
+  zangetsu: {
+    vb: '0 0 1020 300',
+    body: `
+    ${mod(10, 20, 170, 74, 'Kubo’s art', ['chapter covers', 'manga panels'])}
+    ${arrow(180, 57, 228, 57)}
+    ${mod(228, 20, 190, 74, 'ink.py', ['greyscale · crush levels', 'keep the one red'])}
+    ${arrow(418, 57, 466, 57)}
+    ${mod(466, 20, 170, 74, 'WebP', ['640–1600px', 'decoded when idle'])}
+
+    ${box(680, 10, 330, 70, { dash: true })}
+    ${txt(690, 30, 'THE RANDOM BAG', { cls: 'tl' })}
+    ${txt(690, 48, '28 panels, shuffled, no repeats till empty', { cls: 'ts' })}
+    ${txt(690, 64, 'loader · marquees · gallery · archive', { cls: 'ts' })}
+
+    ${mod(10, 176, 150, 74, 'wheel', ['Lenis smooths'])}
+    ${arrow(160, 213, 208, 213)}
+    ${mod(208, 166, 200, 94, 'GSAP ticker', ['the one clock', 'drives Lenis and', 'ScrollTrigger'])}
+    ${arrow(408, 213, 456, 213)}
+    ${mod(456, 166, 190, 94, 'chapter timeline', ['pinned 2–3 screens', 'scrubbed beats', 'fromTo(), never from()'])}
+    ${arrow(551, 94, 551, 166)}
+
+    ${mod(720, 96, 200, 56, 'canvas', ['ink flood · dissolve'])}
+    ${mod(720, 166, 200, 56, 'inline SVG', ['the slash · the torn edge'])}
+    ${mod(720, 236, 200, 56, 'HUD', ['reads data-chapter'])}
+    ${arrow(646, 200, 720, 124)}
+    ${arrow(646, 213, 720, 194)}
+    ${arrow(646, 226, 720, 264)}
+    `,
+  },
+
+  /* VLC Redesign — one engine, borrowed */
+  vlcredesign: {
+    vb: '0 0 1020 300',
+    body: `
+    ${mod(10, 16, 180, 74, 'VLC 3 install', ['libvlc · codecs · plugins', 'none of it bundled'])}
+    ${mod(10, 112, 180, 74, 'vlcrc', ['hotkeys · jump sizes', 'read, never written'], { dash: true })}
+    ${mod(10, 208, 180, 74, 'classic VLC', ['preferences', 'open in classic VLC'])}
+    ${arrow(190, 53, 246, 118)}
+    ${arrow(190, 149, 246, 150)}
+    ${arrow(246, 190, 190, 240)}
+
+    ${mod(246, 96, 200, 110, 'the player', ['LibVLCSharp · .NET 8 WPF', 'bars that slide away', 'sidebar · queue', 'cone volume'])}
+
+    ${mod(510, 10, 210, 62, 'hidden second player', ['silent · keyframes only'])}
+    ${mod(510, 84, 210, 62, 'libvlccore', ['object variables, live'])}
+    ${mod(510, 158, 210, 62, 'waveform', ['audio decoded to peaks'])}
+    ${mod(510, 232, 210, 62, 'OpenSubtitles', ['file name parsed · hash'])}
+    ${arrow(446, 120, 510, 41)}
+    ${arrow(446, 140, 510, 115)}
+    ${arrow(446, 160, 510, 189)}
+    ${arrow(446, 180, 510, 263)}
+
+    ${mod(780, 10, 230, 62, 'seek preview', ['nearest frame now, exact on rest'])}
+    ${arrow(720, 41, 780, 41)}
+    ${mod(780, 84, 230, 62, 'Effects and Filters', ['VLC’s names, ranges, defaults'])}
+    ${arrow(720, 115, 780, 115)}
+
+    ${box(780, 158, 230, 136, { dash: true })}
+    ${txt(790, 178, 'UPDATES ITSELF', { cls: 'tl' })}
+    ${txt(790, 198, 'daily check · GitHub release', { cls: 'ts' })}
+    ${txt(790, 214, 'checksums verified', { cls: 'ts' })}
+    ${txt(790, 230, 'exe swapped in place', { cls: 'ts' })}
+    ${txt(790, 246, 'reopens at the same spot', { cls: 'ts' })}
     `,
   },
 };

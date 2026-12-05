@@ -13,7 +13,7 @@ export const SITE = {
   repo: 'RepoLogs',
   live: 'https://sayandeep1013.github.io/RepoLogs/',
   blurb:
-    'Nineteen projects that each take a surface which is not supposed to do the job, and make it do the job anyway.',
+    'Twenty-one projects that each take a surface which is not supposed to do the job, and make it do the job anyway.',
 };
 
 import { chaptersB } from './chapters-b.mjs';
@@ -590,7 +590,8 @@ const ORDER = [
   'tomevoice', 'picaku',                      // the document spoken / speech made a document
   'valobot', 'brainai', 'droiddoodle',        // grounded, planned, or local
   'sabuj-planthouse', 'n0-filtr',             // the web, made by hand
-  'martini',                                  // reading a closed system
+  'zangetsustudio',                           // ...and a story told by the scrollbar
+  'vlc-redesign', 'martini',                  // someone else's design, built for real
 ];
 
 const POOL = ALL.concat(chaptersB, chaptersC);

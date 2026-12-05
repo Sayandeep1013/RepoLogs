@@ -32,16 +32,18 @@ const LINKS = {
   notetakerxx: [['repo', GH('NoteTakerXx')]],
   valobot: [['live', 'https://valobot.vercel.app'], ['repo', GH('ValoBot')]],
   discrec: [['releases', GH('DiscRec') + '/releases'], ['repo', GH('DiscRec')]],
-  tomevoice: [['repo', GH('TomeVoice')], ['handoff', GH('TomeVoice') + '/blob/main/docs/16-session-handoff.md']],
+  tomevoice: [['site', 'https://sayandeep1013.github.io/TomeVoice/'], ['releases', GH('TomeVoice') + '/releases'], ['repo', GH('TomeVoice')], ['decisions', GH('TomeVoice') + '/blob/main/docs/10-decisions-adr.md']],
   'sabuj-planthouse': [['live', 'https://sayandeep1013.github.io/Sabuj-PlantHouse/'], ['repo', GH('Sabuj-PlantHouse')]],
   brainai: [['live', 'https://sayandeep1013.github.io/BrainAI/'], ['repo', GH('BrainAI')], ['prd', GH('BrainAI') + '/blob/main/PRODUCT/prd.md']],
   'horde-control': [['releases', GH('Horde-Control') + '/releases'], ['repo', GH('Horde-Control')]],
   'n0-filtr': [['live', 'https://n0-filtr.vercel.app'], ['repo', GH('N0-filtr')]],
   picaku: [['live', 'https://auth.picaku.org'], ['source', 'private']],
+  zangetsustudio: [['live', 'https://sayandeep1013.github.io/ZangetsuStudio/'], ['repo', GH('ZangetsuStudio')], ['story', GH('ZangetsuStudio') + '/blob/main/bleach/STORY.md']],
+  'vlc-redesign': [['releases', GH('vlc-redesign') + '/releases'], ['repo', GH('vlc-redesign')], ['changelog', GH('vlc-redesign') + '/blob/main/CHANGELOG.md']],
 };
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven',
-  'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four'];
 const COUNT = WORDS[chapters.length] || String(chapters.length);
 const Count = COUNT[0].toUpperCase() + COUNT.slice(1);
 /* a chapter's derived number, by slug — for cross-references in prose */
@@ -513,7 +515,7 @@ function aboutPage() {
       <div class="kicker">About</div>
       <h2>${esc(SITE.owner)}</h2>
       <p class="pbody">${esc(SITE.blurb)}</p>
-      <p class="pbody">The pattern is not deliberate, but it is consistent: a terminal that streams video, a chat app's attachment cap used as a filesystem, a recorder that is not a video suite, a free tier running realtime multiplayer for eight people, a reader that owns the audio buffer, a phone running the model itself, a shop that runs before its backend exists, animation that is unit-tested.</p>
+      <p class="pbody">The pattern is not deliberate, but it is consistent: a terminal that streams video, a chat app's attachment cap used as a filesystem, a recorder that is not a video suite, a free tier running realtime multiplayer for eight people, a reader that owns the audio buffer, a phone running the model itself, a shop that runs before its backend exists, animation that is unit-tested, a story told by the scrollbar, a redesign built on another player's engine.</p>
       <p class="pbody">Most of these are built to a spec written before the code, and most of them carry an honest account of what does not work yet. That second part matters more than the first.</p>
     </section>
     <section class="panel doc rv" style="width:calc(var(--col) * 7)">
@@ -527,8 +529,9 @@ function aboutPage() {
           ['Documents, not bitmaps', ['tessera', 'notetakerxx', 'tomevoice'], 'JSON, coordinates, a document model for speech'],
           ['Grounded, or it says so', ['picaku', 'valobot', 'brainai'], 'Scoped retrieval, a refusal, a coverage gate'],
           ['On-device inference', ['tomevoice', 'droiddoodle'], 'Neural TTS on the phone, llama.cpp on the canvas'],
-          ['The web, by hand', ['sabuj-planthouse', 'n0-filtr'], 'No framework, and motion that is asserted'],
-          ['Reading closed systems', ['discvault', 'martini'], 'Attachment caps, WebGL bundles'],
+          ['The web, by hand', ['sabuj-planthouse', 'n0-filtr', 'zangetsustudio'], 'No framework, motion that is asserted, scroll as a camera'],
+          ['Someone else’s design, built', ['vlc-redesign', 'martini'], 'A Figma file on libVLC, a WebGL site read back'],
+          ['Reading closed systems', ['discvault', 'vlc-redesign', 'martini'], 'Attachment caps, libvlccore, WebGL bundles'],
         ]
           .map(
             ([t, slugs, d]) =>

@@ -760,7 +760,7 @@
       });
       if (!speaking) {
         meta.textContent = e < 700
-          ? 'synthesise → PCM · timings: estimated'
+          ? 'synthesise → PCM · timings anchored at the pauses'
           : 'sentence pause · lookahead primed';
       } else {
         meta.innerHTML = 'word ' + (idx + 1) + ' / ' + WORDS.length +
@@ -1544,6 +1544,296 @@
       }
       ans.classList.toggle('on', le > 4000);
       meta.classList.toggle('on', le > 4400);
+    });
+  };
+
+  /* ═════════════ Zangetsu Studio — seven beats, scrubbed ═════════════ */
+  C.beats = function (host, api) {
+    var CH = [
+      ['01', 'Death & Strawberry', 'the blade falls · the Hollow surfaces · 死神'],
+      ['02', 'The Borrowed Blade', 'one slash cuts the page in two'],
+      ['03', 'The Ryoka', 'FIGHT. slams in · impact frame · a diagonal wipe'],
+      ['04', 'The Thirteen', 'the deck fans out · one captain is stamped TRAITOR'],
+      ['05', 'The Scarmask', 'a torn edge drags the Hollow across his face'],
+      ['06', 'Hueco Mundo', 'the halves slam together · flash · VS'],
+      ['07', 'Mugetsu', 'ink floods the page · 無月 · the ink drains'],
+    ];
+    var uid = 'bt' + Math.random().toString(36).slice(2, 8);
+    host.innerHTML = '';
+    var w = el('div', 'beats');
+    var head = el('div', 'beats__head');
+    var title = el('div', 'beats__ch');
+    var scrub = el('div', 'beats__scrub');
+    head.appendChild(title); head.appendChild(scrub);
+    w.appendChild(head);
+    var svg = sv('svg', { viewBox: '0 0 600 280', class: 'beats__svg', 'aria-hidden': 'true' });
+    /* every beat stays inside its frame, the way a panel does */
+    var defs = sv('defs', {}), clip = sv('clipPath', { id: uid + 'f' });
+    clip.appendChild(sv('rect', { x: 10, y: 10, width: 580, height: 260 }));
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+    var g = sv('g', { 'clip-path': 'url(#' + uid + 'f)' });
+    svg.appendChild(g);
+    svg.appendChild(sv('rect', { class: 'bt-border', x: 10, y: 10, width: 580, height: 260 }));
+    w.appendChild(svg);
+    var line = el('div', 'beats__line');
+    var ticks = CH.map(function (c) { var t = el('i', '', c[0]); line.appendChild(t); return t; });
+    w.appendChild(line);
+    var status = el('div', 'beats__status');
+    w.appendChild(status);
+    host.appendChild(w);
+
+    function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function seg(u, a, b) { return clamp((u - a) / (b - a)); }
+    function out(v) { return 1 - Math.pow(1 - v, 3); }
+    function inn(v) { return v * v * v * v; }
+    var FRAME = '<rect class="bt-frame" x="10" y="10" width="580" height="260"/>';
+    function word(x, y, s, size, cls, extra) {
+      return '<text class="' + (cls || 'bt-word') + '" x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="middle"' + (extra || '') + '>' + s + '</text>';
+    }
+    var rnd = seeded('scarmask');
+    var TORN = [];
+    for (var i = 0; i <= 26; i++) TORN.push([(i % 2 ? 9 : -9) + (rnd() - 0.5) * 12, 10 + i * 10]);
+    var rb = seeded('mugetsu'), COLS = 30, ROWS = 13, TH = [];
+    for (var k = 0; k < COLS * ROWS; k++) TH.push(rb() * 0.3);
+
+    var DRAW = [
+      /* 01 — the sword falls, impact, 死神 */
+      function (u) {
+        var f = inn(seg(u, 0, 0.45)), y = -170 + 300 * f, hit = seg(u, 0.45, 0.6), k = out(seg(u, 0.5, 0.85));
+        var s = FRAME;
+        if (hit > 0 && hit < 1) s += '<rect class="bt-flash" x="10" y="10" width="580" height="260" opacity="' + (1 - hit).toFixed(2) + '"/>';
+        s += '<g transform="translate(300 ' + y.toFixed(1) + ')"><line class="bt-blade" x1="0" y1="-130" x2="0" y2="0"/>' +
+          '<rect class="bt-ink" x="-16" y="-138" width="32" height="7"/><line class="bt-ink" x1="0" y1="-138" x2="0" y2="-168"/></g>';
+        if (k > 0) s += word(300, 238, '死神', 62, 'bt-kanji bt-acc-t', ' opacity="' + k.toFixed(2) + '"');
+        return s;
+      },
+      /* 02 — one slash, the page cut in two */
+      function (u) {
+        /* the halves slide apart along the cut, with a hairline gap across it */
+        var d = seg(u, 0, 0.35), e = out(seg(u, 0.38, 1)), sl = 24 * e, gp = 4 * e;
+        var ax = (-0.957 * sl - 0.29 * gp).toFixed(1), ay = (0.29 * sl - 0.957 * gp).toFixed(1);
+        var L = 640, s = FRAME;
+        var cA = '<clipPath id="' + uid + 'a"><polygon points="10,10 590,10 590,60 10,236"/></clipPath>';
+        var cB = '<clipPath id="' + uid + 'b"><polygon points="10,236 590,60 590,270 10,270"/></clipPath>';
+        /* what gets cut is line art; the words sit wholly in the top half */
+        var art = '<circle class="bt-ink" cx="420" cy="150" r="78"/>' +
+          '<line class="bt-blade" x1="250" y1="262" x2="470" y2="34"/>' +
+          '<rect class="bt-ink" x="-15" y="-4" width="30" height="8" transform="translate(292 218) rotate(-46)"/>' +
+          '<text class="bt-word" x="62" y="64" font-size="30">SHE GAVE HIM</text>' +
+          '<text class="bt-word" x="62" y="98" font-size="30">HER BLADE.</text>';
+        var txt = art;
+        s += '<defs>' + cA + cB + '</defs>';
+        s += '<g transform="translate(' + ax + ' ' + ay + ')"><g clip-path="url(#' + uid + 'a)">' + txt + '</g></g>';
+        s += '<g transform="translate(' + (-ax) + ' ' + (-ay) + ')"><g clip-path="url(#' + uid + 'b)">' + txt + '</g></g>';
+        s += '<line class="bt-slash" x1="0" y1="239" x2="600" y2="57" stroke-dasharray="' + L + '" stroke-dashoffset="' + (L * (1 - d)).toFixed(1) + '"/>';
+        return s;
+      },
+      /* 03 — FIGHT. slams in, an impact frame, a diagonal wipe */
+      function (u) {
+        var sl = inn(seg(u, 0, 0.35)), sc = 4 - 3 * sl, fl = seg(u, 0.35, 0.5), wp = out(seg(u, 0.55, 1));
+        var s = FRAME;
+        if (fl > 0 && fl < 1) s += '<rect class="bt-flash" x="10" y="10" width="580" height="260" opacity="' + (1 - fl).toFixed(2) + '"/>';
+        if (sl > 0) s += '<g transform="translate(300 165) scale(' + sc.toFixed(2) + ')" opacity="' + Math.min(1, sl * 3).toFixed(2) + '">' + word(0, 22, 'FIGHT.', 74) + '</g>';
+        if (wp > 0) {
+          var x = -260 + 900 * wp;
+          s += '<polygon class="bt-acc" points="' + (x - 220) + ',10 ' + x + ',10 ' + (x - 120) + ',270 ' + (x - 340) + ',270"/>';
+        }
+        return s;
+      },
+      /* 04 — thirteen captains fan out; one is stamped */
+      function (u) {
+        var fan = out(seg(u, 0, 0.5)), st = seg(u, 0.6, 0.78), s = FRAME;
+        for (var i = 0; i < 13; i++) {
+          var a = (i - 6) * 8.5 * fan;
+          s += '<g transform="rotate(' + a.toFixed(2) + ' 300 420)"><rect class="bt-card' + (i === 4 && st > 0 ? ' on' : '') + '" x="278" y="70" width="44" height="66"/>' +
+            '<text class="bt-num" x="300" y="94" text-anchor="middle">' + (i + 1) + '</text></g>';
+        }
+        if (st > 0) {
+          var sc = 2.2 - 1.2 * out(st);
+          s += '<g transform="translate(300 214) rotate(-9) scale(' + sc.toFixed(2) + ')" opacity="' + Math.min(1, st * 2).toFixed(2) + '">' +
+            '<rect class="bt-stamp" x="-92" y="-24" width="184" height="44"/>' + word(0, 11, 'TRAITOR', 30, 'bt-word bt-acc-t') + '</g>';
+        }
+        return s;
+      },
+      /* 05 — the torn edge drags across */
+      function (u) {
+        var x = 10 + 580 * out(seg(u, 0, 0.9)), s = FRAME;
+        var edge = TORN.map(function (p) { return (x + p[0]).toFixed(1) + ',' + p[1]; }).join(' ');
+        s += word(300, 160, 'THE SCARMASK', 48);
+        s += '<polygon class="bt-acc" points="10,10 ' + edge + ' 10,270"/>';
+        s += '<polyline class="bt-edge" points="' + edge + '"/>';
+        return s;
+      },
+      /* 06 — the halves slam together, flash, VS */
+      function (u) {
+        var sl = inn(seg(u, 0, 0.45)), fl = seg(u, 0.45, 0.6), vs = out(seg(u, 0.5, 0.85));
+        var shake = fl > 0 && fl < 1 ? Math.sin(u * 160) * 5 * (1 - fl) : 0;
+        var s = '<g transform="translate(' + shake.toFixed(1) + ' 0)">' + FRAME;
+        var off = 300 * (1 - sl);
+        s += '<rect class="bt-half" x="' + (10 - off).toFixed(1) + '" y="10" width="290" height="260"/>' + word(155 - off, 150, 'ICHIGO', 30, 'bt-word bt-sub');
+        s += '<rect class="bt-half bt-half--r" x="' + (300 + off).toFixed(1) + '" y="10" width="290" height="260"/>' + word(445 + off, 150, 'ULQUIORRA', 30, 'bt-word bt-sub');
+        if (fl > 0 && fl < 1) s += '<rect class="bt-flash" x="10" y="10" width="580" height="260" opacity="' + (1 - fl).toFixed(2) + '"/>';
+        if (vs > 0) s += '<g transform="translate(300 160) scale(' + (3 - 2 * vs).toFixed(2) + ')" opacity="' + vs.toFixed(2) + '">' + word(0, 28, 'VS', 90, 'bt-word bt-acc-t') + '</g>';
+        return s + '</g>';
+      },
+      /* 07 — ink floods, 無月, the ink drains bottom first */
+      function (u) {
+        var fl = seg(u, 0, 0.35), cut = out(seg(u, 0.38, 0.62)), dr = seg(u, 0.68, 1);
+        var s = FRAME + (dr > 0 ? word(300, 160, 'GOODBYE, RUKIA.', 36) : '');
+        var cw = 580 / COLS, ch = 260 / ROWS;
+        for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+          /* bottom rows flood first and drain first */
+          var t = (1 - r / (ROWS - 1)) * 0.7 + TH[r * COLS + c];
+          if (fl >= t && !(dr > 0 && dr >= t)) s += '<rect class="bt-inkfill" x="' + (10 + c * cw).toFixed(1) + '" y="' + (10 + r * ch).toFixed(1) + '" width="' + (cw + 0.6).toFixed(1) + '" height="' + (ch + 0.6).toFixed(1) + '"/>';
+        }
+        if (fl >= 1) {
+          var op = 1 - clamp(dr * 2.4);
+          s += '<g opacity="' + op.toFixed(2) + '">' + word(240, 180, '無', 104, 'bt-kanji bt-paper') + word(370, 180, '月', 104, 'bt-kanji bt-acc-t') +
+            '<rect class="bt-inkfill" x="' + (170 + 270 * cut).toFixed(1) + '" y="60" width="270" height="150"/></g>';
+        }
+        return s;
+      },
+    ];
+
+    var last = '';
+    loop(host, function () {
+      var p = api.progress(host.closest('.panel') || host);
+      /* all seven play out while most of the panel is on screen */
+      var t = clamp((p - 0.08) / 0.48);
+      var idx = Math.min(6, Math.floor(t * 7)), u = t >= 1 ? 1 : t * 7 - idx;
+      var key = idx + ':' + Math.round(u * 300);
+      if (key === last) return;
+      last = key;
+      g.innerHTML = DRAW[idx](u);
+      title.innerHTML = '<span>Ch. ' + CH[idx][0] + '</span>' + CH[idx][1];
+      scrub.textContent = t <= 0 ? 'scroll to scrub' : 'scrub ' + t.toFixed(2);
+      ticks.forEach(function (k, j) {
+        k.classList.toggle('on', j === idx);
+        k.classList.toggle('done', j < idx);
+        k.style.setProperty('--u', j < idx ? 1 : j === idx ? u : 0);
+      });
+      status.textContent = CH[idx][2];
+    });
+  };
+
+  /* ═════════════ VLC Redesign — a seek bar that has seen the film ═════════════ */
+  C.seek = function (host) {
+    var N = 32, TOTAL = 9391, STEP = 300, CYCLE = N * STEP + 7000;
+    /* coarse to fine: bit-reversed order, so early hovers already find a frame nearby */
+    var ORDER = [];
+    for (var i = 0; i < N; i++) {
+      var r = 0, v = i;
+      for (var b = 0; b < 5; b++) { r = (r << 1) | (v & 1); v >>= 1; }
+      ORDER.push(r);
+    }
+    var PASS = [[1, 'whole file, one frame'], [2, 'halves'], [4, 'quarters'], [8, 'eighths'], [16, 'sixteenths'], [32, 'every slot']];
+    function fmt(sec) {
+      sec = Math.max(0, Math.round(sec));
+      var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s2 = sec % 60;
+      return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s2 < 10 ? '0' : '') + s2;
+    }
+
+    host.innerHTML = '';
+    var w = el('div', 'vseek');
+    var head = el('div', 'vseek__head');
+    head.innerHTML = '<span class="vseek__cone"></span><b>Night Drive · S01E04</b>';
+    var count = el('span', 'vseek__count');
+    head.appendChild(count);
+    w.appendChild(head);
+    w.appendChild(el('div', 'vseek__lab', 'STORYBOARD — A HIDDEN, SILENT SECOND PLAYER'));
+    var strip = el('div', 'vseek__strip');
+    var cells = [];
+    for (var k = 0; k < N; k++) { var c = el('i'); strip.appendChild(c); cells.push(c); }
+    w.appendChild(strip);
+    var gap = el('div', 'vseek__gap');
+    var lead = sv('svg', { class: 'vseek__lead', 'aria-hidden': 'true' });
+    var path = sv('path', {});
+    lead.appendChild(path);
+    gap.appendChild(lead);
+    var card = el('div', 'vseek__card');
+    var ctime = el('b');
+    var csrc = el('span');
+    card.appendChild(ctime); card.appendChild(csrc);
+    gap.appendChild(card);
+    w.appendChild(gap);
+    var track = el('div', 'vseek__track');
+    var bar = el('div', 'vseek__bar');
+    var played = el('i', 'vseek__played');
+    var hair = el('i', 'vseek__hair');
+    bar.appendChild(played); bar.appendChild(hair);
+    track.appendChild(bar);
+    var times = el('div', 'vseek__times');
+    var tnow = el('span');
+    times.appendChild(tnow); times.appendChild(el('span', 'vseek__hint', 'seek bar — hover it')); times.appendChild(el('span', '', fmt(TOTAL)));
+    w.appendChild(track);
+    w.appendChild(times);
+    var status = el('div', 'vseek__status');
+    w.appendChild(status);
+    host.appendChild(w);
+
+    var user = null, moved = 0;
+    track.addEventListener('pointermove', function (ev) {
+      var rc = bar.getBoundingClientRect();
+      user = Math.max(0, Math.min(1, (ev.clientX - rc.left) / rc.width));
+      moved = performance.now();
+    });
+    track.addEventListener('pointerleave', function () { user = null; });
+    var STOPS = [0.63, 0.2, 0.86, 0.41, 0.08, 0.72];
+    var exact = [];
+
+    var t0 = null;
+    loop(host, function (t) {
+      if (t0 === null) t0 = t;
+      var e = (t - t0) % CYCLE;
+      if (e < 40) exact = [];
+      var n = Math.min(N, Math.floor(e / STEP));
+      var have = ORDER.slice(0, n);
+      cells.forEach(function (c, j) { c.className = have.indexOf(j) >= 0 ? (have.indexOf(j) === n - 1 ? 'on new' : 'on') : ''; });
+
+      var x, rest;
+      if (user != null) { x = user; rest = t - moved > 520; }
+      else {
+        var sg = Math.floor((t - t0) / 2600), le = (t - t0) % 2600;
+        var a = STOPS[(sg + STOPS.length - 1) % STOPS.length], z = STOPS[sg % STOPS.length];
+        var f = Math.min(1, le / 800); f = 1 - Math.pow(1 - f, 3);
+        x = a + (z - a) * f; rest = le > 800 + 520;
+      }
+      var play = 0.31 + (e / CYCLE) * 0.02;
+      played.style.width = (play * 100).toFixed(2) + '%';
+      hair.style.left = (x * 100).toFixed(2) + '%';
+      tnow.textContent = fmt(play * TOTAL);
+
+      var near = -1, best = 9;
+      for (var q = 0; q < have.length; q++) {
+        var d = Math.abs((have[q] + 0.5) / N - x);
+        if (d < best) { best = d; near = have[q]; }
+      }
+      if (rest) {
+        var slot = Math.min(N - 1, Math.floor(x * N));
+        if (exact.indexOf(slot) < 0) exact.push(slot);
+      }
+      cells.forEach(function (c, j) { if (exact.indexOf(j) >= 0) c.classList.add('ex'); });
+
+      var gw = gap.clientWidth, gh = gap.clientHeight, cw = card.offsetWidth || 150;
+      var px = x * gw, cx = Math.max(0, Math.min(gw - cw, px - cw / 2));
+      card.style.left = cx.toFixed(1) + 'px';
+      lead.setAttribute('viewBox', '0 0 ' + gw + ' ' + gh);
+      var from = rest ? Math.min(N - 1, Math.floor(x * N)) : near;
+      if (from >= 0) {
+        var fx = ((from + 0.5) / N) * gw;
+        path.setAttribute('d', 'M' + fx.toFixed(1) + ' 0 L' + fx.toFixed(1) + ' 10 L' + (cx + cw / 2).toFixed(1) + ' ' + (gh * 0.36).toFixed(1));
+        path.style.opacity = '1';
+      } else path.style.opacity = '0';
+      card.classList.toggle('ex', !!rest);
+      ctime.textContent = fmt(x * TOTAL);
+      csrc.textContent = rest ? 'exact frame' : from >= 0 ? 'nearest · ' + fmt(((from + 0.5) / N) * TOTAL) : 'no frame yet';
+
+      var pi = 0;
+      while (pi < PASS.length - 1 && n > PASS[pi][0]) pi++;
+      count.textContent = n + ' / ' + N;
+      status.innerHTML = 'pass ' + (pi + 1) + ' · ' + PASS[pi][1] + ' · ' +
+        (rest ? 'pointer rested 520 ms → <b>exact frame decoded</b>' : 'moving → <b>nearest frame available now</b>');
     });
   };
 })();

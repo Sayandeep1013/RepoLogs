@@ -1,5 +1,6 @@
 /* ------------------------------------------------------------------
-   rein.dev — chapters, third set.
+   rein.dev — chapters, third set: Sabuj, BrainAI, Horde Control,
+   No Filter, Picaku, Zangetsu Studio, VLC Redesign.
    Same rules as chapters.mjs: every claim comes from the repo's own
    README, its docs, or the GitHub API. Picaku's repository is private,
    so its chapter carries no source link and no infrastructure detail.
@@ -421,6 +422,203 @@ budget     7/7     bundle, route weight, triangles,
         body: [
           'In production on FastAPI, Supabase Postgres with pgvector, and Google sign-in. A Flutter client is in progress against on-device speech models served from Picaku’s own CDN.',
           'The repository is private, so there is no source link here.',
+        ],
+      },
+      { type: 'outcome', cols: 5 },
+      { type: 'handoff', cols: 6 },
+    ],
+  },
+
+  /* ══════════════════════════ ZANGETSU STUDIO ══════════════════════════ */
+  {
+    slug: 'zangetsustudio',
+    repo: 'ZangetsuStudio',
+    title: 'Zangetsu Studio',
+    kicker: 'Scroll is the camera',
+    accent: { light: '#A80D27', dark: '#EE5468' },
+    langs: ['JavaScript', 'CSS'],
+    topics: ['gsap', 'scrolltrigger', 'lenis', 'storytelling'],
+    pitch:
+      'Fan-made anime universes, each told as one scroll-driven story. Bleach first: Ichigo’s arc in seven chapters, built entirely from Tite Kubo’s own art, run through a single ink pass.',
+    constraint: {
+      q: 'A story needs pacing. A web page only has a scrollbar. Can scroll carry an arc?',
+      a: 'If scroll is the camera. Each chapter is pinned for two or three screens and runs one scrubbed timeline — the fall, the cut, the slam, the reveal — so the reader’s thumb sets the pace of every beat.',
+    },
+    panels: [
+      { type: 'title' },
+      { type: 'constraint' },
+      {
+        type: 'custom',
+        id: 'beats',
+        cols: 12,
+        label: 'Seven chapters, seven beats',
+        note: 'Scroll scrubs it, the way each chapter is scrubbed on the site: the fall, the cut, the slam, the stamp, the torn edge, the VS, the ink. Line-art reconstructions of the beats in STORY.md, not the art.',
+      },
+      { type: 'shot', img: 'zangetsustudio-0', cols: 6, shape: 'slab', align: 'top', caption: 'Ch. 02 — one slash cuts the page in two', kind: 'live' },
+      {
+        type: 'diagram',
+        id: 'zangetsu',
+        cols: 13,
+        label: 'Art in, one clock out',
+        caption: 'Lenis smooths the wheel and feeds ScrollTrigger from GSAP’s ticker, so smoothing and scrubbing run on one clock.',
+      },
+      {
+        type: 'code',
+        cols: 9,
+        label: 'A chapter is one pinned, scrubbed timeline',
+        lang: 'js',
+        body: `gsap.timeline({ scrollTrigger: {
+    trigger: '#versus', start: 'top top',
+    end: '+=180%', scrub: 1, pin: true } })
+  .to('.vs-half.l, .vs-half.r',
+      { xPercent: 0, duration: 0.6,
+        ease: 'power4.in' }, 0)           // slam
+  .fromTo('.vs-flash', { opacity: 0 },
+      { opacity: 1, duration: 0.05 }, 0.6) // impact frame
+  .fromTo('.vs-word span',
+      { scale: 4, opacity: 0 },
+      { scale: 1, opacity: 1, stagger: 0.1 }, 0.7);`,
+        caption:
+          'Verbatim from the README. Timelines use explicit fromTo(): a from() inside a timeline with invalidateOnRefresh re-records its hidden start state as its end after a resize.',
+      },
+      {
+        type: 'note',
+        cols: 7,
+        heading: 'The art is real ink',
+        body: [
+          'Nothing is drawn in code. Every figure is a Kubo chapter cover or manga panel passed through ink.py: greyscale, levels crushed to solid black and paper, saturated reds kept as the one brand red. Line-heavy art flips to white on black for the dark chapters.',
+          'Blends are baked, not live — art that sits on flat red is rendered onto red ahead of time, so no full-screen mix-blend-mode is recomposited every frame. And only line-heavy art survives inversion: Ulquiorra’s “The Wrath” cover turned into a white silhouette, so the hero uses ch. 311 instead.',
+        ],
+      },
+      { type: 'shot', img: 'zangetsustudio-1', cols: 6, shape: 'blob', align: 'bottom', caption: 'Ch. 07 — 無月, no moon', kind: 'live' },
+      {
+        type: 'note',
+        cols: 7,
+        heading: 'The hard part',
+        body: [
+          'Chapter 07’s ink flood was first a 120-point clip-path that repainted the whole screen every frame: 128 fps, with nine frames over 25 ms. Drawn on a half-resolution canvas it runs at 142 fps with none.',
+          'The chapters after Hueco Mundo stuttered on first view. A trace found two kanji marquees reading scrollWidth inside the frame loop, forcing a layout every frame. Width is measured once now: forced-reflow time fell from 353 ms to 134 ms over the same scroll, and Hueco Mundo went from 118 to 143 fps.',
+        ],
+      },
+      { type: 'shot', img: 'zangetsustudio-2', cols: 6, shape: 'lens', align: 'top', caption: 'Ch. 06 — the halves slam together', kind: 'live' },
+      {
+        type: 'stat',
+        cols: 6,
+        label: 'The first universe',
+        items: [
+          ['7', 'chapters'],
+          ['28', 'panels in the bag'],
+          ['0', 'build steps'],
+          ['143', 'fps, first view'],
+        ],
+        caption: 'Every visit draws from one shuffled bag of panels for the loader, the marquees and the archive. Nothing repeats until the bag is empty.',
+      },
+      {
+        type: 'note',
+        cols: 6,
+        heading: 'Status, honestly',
+        tone: 'flag',
+        body: [
+          'Bleach is live: seven chapters, a storyboard and an archive. Dragon Ball, Naruto, One Piece and Jujutsu Kaisen are coming-soon pages, each waiting on a STORY.md written before any timeline.',
+          'It is a fan project. The code is MIT; every character and panel belongs to Tite Kubo and Shueisha and is not covered by that licence.',
+        ],
+      },
+      { type: 'outcome', cols: 5 },
+      { type: 'handoff', cols: 6 },
+    ],
+  },
+
+  /* ══════════════════════════ VLC REDESIGN ══════════════════════════ */
+  {
+    slug: 'vlc-redesign',
+    repo: 'vlc-redesign',
+    title: 'VLC Redesign',
+    kicker: 'A design, made into a player',
+    accent: { light: '#8A4000', dark: '#FF8A1A' },
+    langs: ['C#'],
+    topics: ['libvlc', 'wpf', 'media-player', 'windows'],
+    pitch:
+      'Juxtopposed’s VLC redesign, made real — a modern Windows player running on the VLC you already have: its codecs, its settings, its shortcuts.',
+    constraint: {
+      q: 'A VLC skin can only reskin the window. What does it take to build the redesign for real?',
+      a: 'Stop skinning. Write a real player on libVLC that reads your vlcrc — and where the public API stops, call into libvlccore the way VLC’s own windows do.',
+    },
+    panels: [
+      { type: 'title' },
+      { type: 'constraint' },
+      {
+        type: 'custom',
+        id: 'seek',
+        cols: 13,
+        label: 'A seek bar that has already seen the film',
+        note: 'A hidden second player fills a storyboard coarse to fine, then decodes the exact frame wherever the pointer rests. Hover the bar. Simulated, from the documented preview design.',
+      },
+      { type: 'shot', img: 'vlc-redesign-0', cols: 6, shape: 'slab', align: 'top', caption: 'Fullscreen — one floating controller that fades in and out. Film: Project Hail Mary © Amazon MGM Studios', kind: 'live' },
+      {
+        type: 'note',
+        cols: 7,
+        heading: 'Why the skin was retired',
+        body: [
+          'Before the player, this was a VLC 3 skin: a .vlt built by a script, plus a small helper to hide the bars. Skins can reskin the window and wire buttons to built-in actions, and nothing else.',
+          'They cannot do hover-to-show bars, dark menus, smooth corners, the settings sidebar or the waveform — the parts that make the redesign the redesign. So the player replaced it. The skin still builds.',
+        ],
+      },
+      {
+        type: 'diagram',
+        id: 'vlcredesign',
+        cols: 13,
+        label: 'One engine, borrowed',
+        caption: 'No VLC binaries are bundled. It finds your install, reads your vlcrc and never writes it.',
+      },
+      {
+        type: 'code',
+        cols: 8,
+        label: 'Where the public API stops',
+        lang: 'text',
+        body: `libVLC, public API
+  play · seek · tracks · volume    ✓
+  Effects and Filters              ✗
+
+so: libvlccore, directly
+  a libvlc_media_player_t
+    is a vlc_object_t
+  walk the player's object tree
+  set the variables VLC's own
+  window sets
+    audio filters → audio output
+    video filters → video outputs`,
+        caption:
+          'Layouts follow VLC 3.0’s headers. The same module names, ranges and defaults as VLC, applied live — crop and zoom reset each session, as they do in VLC.',
+      },
+      {
+        type: 'note',
+        cols: 7,
+        heading: 'The hard part',
+        body: [
+          'The previews come from a second, silent player, and it has to stay light next to the film. It seeks to keyframes only, runs two decoder threads, paces the storyboard 120 ms apart, steps aside while the film is being sought, and closes its decoder after twenty idle seconds.',
+          'It used to hold that decoder and its frame buffers open for the whole film. Frames added for hovers are now capped at 200 — about 20 MB — while the storyboard itself is kept.',
+        ],
+      },
+      { type: 'shot', img: 'vlc-redesign-3', cols: 6, shape: 'blob', align: 'bottom', caption: 'Seek preview — a storyboard frame and its time', kind: 'live' },
+      {
+        type: 'note',
+        cols: 6,
+        heading: 'Like your VLC',
+        body: [
+          'Hotkeys, jump sizes, volume step, maximum volume and snapshot folder all come from vlcrc. The cone volume runs to your VLC maximum, 125% by default. Open in Classic VLC hands the file over.',
+          'Online subtitles fill the search in from the file name — Severance.S01E04.1080p.WEB.mkv becomes Severance S01E04 — and the file’s OpenSubtitles hash finds subtitles timed for that exact release first.',
+        ],
+      },
+      { type: 'shot', img: 'vlc-redesign-2', cols: 6, shape: 'lens', align: 'top', caption: 'Effects and Filters — VLC’s own equalizer, applied live', kind: 'live' },
+      { type: 'shot', img: 'vlc-redesign-1', cols: 6, shape: 'slab', align: 'bottom', caption: 'Music view — cover art and a waveform seek bar', kind: 'live' },
+      {
+        type: 'note',
+        cols: 7,
+        heading: 'Status, honestly',
+        tone: 'flag',
+        body: [
+          'Version 1.3.2 updates itself: it checks the release’s checksums, swaps the exe in place and reopens what you were watching at the same spot. No telemetry.',
+          'The exe is not code-signed yet, so SmartScreen warns on first run. The library screen, the subtitle timeline, rebuilt preferences and onboarding are not built. It is not affiliated with VideoLAN or with Juxtopposed.',
         ],
       },
       { type: 'outcome', cols: 5 },
