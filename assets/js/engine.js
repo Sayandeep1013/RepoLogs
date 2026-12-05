@@ -464,11 +464,16 @@
         if (off !== fp.last) { fp.el.style.strokeDashoffset = off; fp.last = off; }
       }
     }
-    var t0 = performance.now(), DUR = 5200, raf = null;
+    /* Short on purpose: with twenty-one chapters, a tick each at the old
+       pace was most of six seconds. The ticks start once they have faded
+       in and cascade, so the count reads as one quick sweep, not a queue. */
+    var t0 = performance.now(), DUR = 1900, TICK_FROM = 250, raf = null;
     (function tick() {
-      var p = Math.min(1, (performance.now() - t0) / DUR);
+      var el = performance.now() - t0;
+      var p = Math.min(1, el / DUR);
+      var pt = Math.max(0, Math.min(1, (el - TICK_FROM) / (DUR - TICK_FROM)));
       if (countEl) countEl.textContent = String(Math.round(p * 100)).padStart(2, '0');
-      var k = Math.floor(p * ticks.length);
+      var k = Math.ceil(pt * ticks.length);
       ticks.forEach(function (el, i) { el.classList.toggle('done', i < k); });
       paintFrieze(p);
       if (p < 1) raf = requestAnimationFrame(tick);
@@ -487,7 +492,7 @@
       setTimeout(function () { loader.remove(); }, 1050);
       start();
     }
-    var t = setTimeout(finish, 5400);
+    var t = setTimeout(finish, DUR + 200);
     loader.addEventListener('click', function () { clearTimeout(t); finish(); });
     var skip = loader.querySelector('.loader__skip');
     if (skip) skip.addEventListener('click', function (e) { e.stopPropagation(); clearTimeout(t); finish(); });
